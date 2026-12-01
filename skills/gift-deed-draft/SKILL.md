@@ -38,7 +38,7 @@ suraj_lamp_check: "GIFT DEED is a valid mode of title transfer to immovable prop
 - **Section 125** — Gift to several persons; one cannot take; that share lapses.
 - **Section 126** — Revocation. Gift is revocable only on (a) happening of any specified event not dependent on donor's will, or (b) on grounds rendering the gift voidable under Section 19 ICA (fraud / coercion / undue influence / mistake). Validly accepted gift is otherwise IRREVOCABLE.
 - **Section 127** — Onerous gift; donee accepts the whole or rejects the whole.
-- **Section 128** — Universal donee — donee personally liable for all donor's debts.
+- **Section 128** — Universal donee — donee personally liable for all debts due by and liabilities of the donor at the time of the gift, to the extent of the property comprised in the gift.
 - **Section 129** — Gift mortis causa (gifts in contemplation of death) — special discipline.
 
 ## Donor's competence (Section 7 TPA)

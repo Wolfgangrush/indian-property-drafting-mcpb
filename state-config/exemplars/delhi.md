@@ -15,7 +15,7 @@
 | Private Trust Deed | 64 | Linked to corpus |
 | Wakf Deed | 65 | Concessional |
 | Easement Deed | 5 | Nominal |
-| Partition Deed | 45 (Section 7 ISA) | Concessional among coparceners |
+| Partition Deed | 45 (Section 2(15) + Art. 45 ISA) | Concessional among coparceners (verify notification) |
 | Family Settlement Deed | 58 | Nominal (₹500 - ₹1,000 typical) |
 | Mortgage Deed (registered) | 40 | Ad valorem on secured amount (0.5% - 4%) |
 | Equitable Mortgage Memorandum | 6 | Lower rate |

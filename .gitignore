@@ -27,6 +27,24 @@ inputs/
 *-bench-config-*/
 *-state-config-*/
 
+# Pipeline artifacts (should never be committed accidentally)
+case-facts.md
+case-facts.docx
+deed-facts.md
+deed-config.md
+format-shell.md
+format-shell.docx
+draft-v1.md
+draft-v1.docx
+verification-report.md
+verification-report.docx
+draft-v2.md
+draft-v2.docx
+opposing-notes.md
+opposing-notes.docx
+final-draft.md
+final-draft.docx
+
 # Local-only secrets (defence in depth — no secrets expected here)
 .env
 .env.local

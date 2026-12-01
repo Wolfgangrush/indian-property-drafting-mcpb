@@ -15,7 +15,7 @@
 | Private Trust Deed | 47 | Linked to corpus value |
 | Wakf Deed | (linked to religious-charitable provisions) | Concessional |
 | Easement Deed | 5 | Nominal |
-| Partition Deed | 41 (Section 7 ISA framework adopted) | Concessional among coparceners |
+| Partition Deed | 39 / 41 (verify Karnataka Stamp Act Schedule) | Concessional among coparceners / family members |
 | Family Settlement Deed | 41-A | ₹1,000 - ₹5,000 (concessional) |
 | Mortgage Deed (registered) | 34 | Ad valorem on secured amount |
 | Equitable Mortgage Memorandum | 6 | Ad valorem at lower rate |

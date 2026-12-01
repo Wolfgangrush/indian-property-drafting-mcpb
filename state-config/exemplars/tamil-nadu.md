@@ -15,7 +15,7 @@
 | Private Trust Deed | 64 | Linked to corpus value |
 | Wakf Deed (religious / charitable) | 65 | Concessional |
 | Easement Deed | 5(a) | Nominal |
-| Partition Deed | 46 (Section 7 ISA highest-share-aggregate) | 1% of market value, concessional among coparceners |
+| Partition Deed | 45 / 46 (verify Tamil Nadu Stamp Act Schedule) | 1% of market value, concessional among family members |
 | Family Settlement Deed | 58 | 1% of market value |
 | Mortgage Deed (registered) | 40 | Ad valorem on secured amount (0.5% - 4%) |
 | Equitable Mortgage Memorandum | 6 | Lower rate |

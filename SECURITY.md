@@ -33,9 +33,9 @@ We follow a **90-day coordinated disclosure** policy:
 
 | Version       | Supported           |
 |---------------|---------------------|
-| 0.1.6-alpha   | ✅ Yes (current)    |
-| 0.1.5-alpha   | ✅ Yes              |
-| < 0.1.5       | ❌ No               |
+| 0.1.7         | ✅ Yes (current)    |
+| 0.1.6-alpha   | ✅ Yes              |
+| < 0.1.6       | ❌ No               |
 
 Pre-1.0 versions receive security fixes only for the latest two minor releases. After 1.0, a longer-term support window will be published.
 
@@ -48,7 +48,8 @@ Pre-1.0 versions receive security fixes only for the latest two minor releases. 
 
 ## Dependencies
 
-- `mcp[cli]>=1.0.0` — Anthropic's MCP Python SDK
+- `mcp[cli]>=1.0.0,<2` — Anthropic's MCP Python SDK
+- `python-docx>=1.1.0` — for `.docx` table-width fixing and reference template generation
 - `pandoc` (system-level) — for .docx rendering
 - `pdftotext` (system-level, optional) — for PDF case-file extraction
 

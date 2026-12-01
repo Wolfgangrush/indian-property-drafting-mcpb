@@ -41,7 +41,7 @@ report_structure:
 The title chain is traced back to:
 
 - (a) the EARLIEST mother deed available — typically the original Sale / Gift / Partition that established the chain — OR
-- (b) at least 30 years from the date of the report, where the property has been with the same family for over 30 years (presumption of good title under Article 65 Limitation Act 1963 read with the doctrine of adverse possession favouring the long-standing possessor)
+- (b) at least 30 years from the date of the report, where the property has been with the same family for over 30 years (standard 30-year conveyancing title-search practice; note the 12-year limitation period for adverse possession against private owners under Article 65 Limitation Act 1963 and the 30-year document presumption under Section 90 BSA 2023)
 
 The title-chain narrative establishes:
 
@@ -78,7 +78,7 @@ Searches conducted:
 - High Court website — for pending / disposed proceedings + writ petitions involving the property / vendor
 - NCLT website — for CIRP / liquidation orders against the vendor (corporate)
 - DRT website — for debt-recovery orders / SARFAESI attachments
-- Section 173 attachment register at the Sub-Registrar
+- Court attachment / revenue-recovery entries in the Sub-Registrar's Book 1 / Section 89 Registration Act 1908 filings and encumbrance records
 - CIBIL / credit-bureau searches (where the vendor's financial standing is relevant)
 
 ## Statutory dues clearance

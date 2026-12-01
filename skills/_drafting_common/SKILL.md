@@ -1,20 +1,19 @@
 ---
 name: _drafting_common
-description: Shared reference for all 10 property / conveyancing / estate drafting skills. Holds the anti-pollution rules, the property privacy firewall protocol (party names + property descriptions + Survey/Municipal numbers + consideration figures + Ready Reckoner values + mutation entries substituted with placeholders before downstream AI processing; real-value re-substitution local-only in the Refiner step), the AI-style-marker blacklist, citation discipline, Indian Stamp Act 1899 + State Stamp Act schedule discipline, Registration Act 1908 + Section 17 / 17(1A) + Section 49 / Section 53A TPA discipline, the Suraj Lamp & Industries v. State of Haryana (2012) 1 SCC 656 discipline, the Kale v. Deputy Director (1976) 3 SCC 119 family-settlement framework, Section 7 Indian Stamp Act partition discipline, Indian Trusts Act 1882 three-certainties rule, Wakf Act 1995 + Mussalman Wakf Validating Act 1913 wakf-essentials, Indian Easements Act 1882 dominant-servient-tenement rule, personal-law overlays (Hindu Succession Act 1956 with post-2005 daughter-coparcener amendment / Mussalman Personal Law (Shariat) Application Act 1937 / Indian Succession Act 1925 Christian-Parsi overlay), and the Limitation Act 1963 framework for property suits. NOT invoked directly — referenced from every instrument-type skill in this plugin.
+description: Shared reference for all 10 property / conveyancing / estate drafting skills. Holds the anti-pollution rules, data-handling notice (case documents are sent to the AI model; [Placeholder] labels in case-facts.md are a drafting aid, not a privacy control), the AI-style-marker blacklist, citation discipline, Indian Stamp Act 1899 + State Stamp Act schedule discipline, Registration Act 1908 + Section 17 / 17(1A) + Section 49 / Section 53A TPA discipline, the Suraj Lamp & Industries v. State of Haryana (2012) 1 SCC 656 discipline, the Kale v. Deputy Director (1976) 3 SCC 119 family-settlement framework, Section 2(15) + Article 45 Indian Stamp Act partition discipline, Indian Trusts Act 1882 three-certainties rule, Wakf Act 1995 + Mussalman Wakf Validating Act 1913 wakf-essentials, Indian Easements Act 1882 dominant-servient-tenement rule, personal-law overlays (Hindu Succession Act 1956 with post-2005 daughter-coparcener amendment / Mussalman Personal Law (Shariat) Application Act 1937 / Indian Succession Act 1925 Christian-Parsi overlay), and the Limitation Act 1963 framework. NOT invoked directly — loaded via get_pleading_base().
 allowed-tools: Read
 ---
 
 # `_drafting_common` — shared property drafting infrastructure
 
-## Privacy firewall
+## Data handling & `[Placeholder]` labels
 
-Property instruments routinely contain highly sensitive material — full names of family members, PAN / Aadhaar identifiers, addresses, family-tree relationships, Survey / Municipal numbers, consideration figures, Ready Reckoner values, mutation entries, encumbrance details, Sub-Registrar registration references. The plugin's privacy discipline:
+Property instruments routinely contain highly sensitive material — full names of family members, PAN / Aadhaar identifiers, addresses, family-tree relationships, Survey / Municipal numbers, consideration figures, Ready Reckoner values, mutation entries, encumbrance details, Sub-Registrar registration references.
 
-1. **Reader** substitutes every party name, every PAN / Aadhaar, every Survey / Municipal number, every Sub-Registrar registration reference, every consideration figure, every Ready Reckoner / Market Value, every mutation entry, and every family-tree name with structural placeholders before downstream processing.
-2. The placeholder → real-value mapping is stored in the header of `deed-facts.md` on the user's local machine **only**.
-3. **Format / Drafter / Verifier / Overseer** operate **only** on placeholder-substituted content. The underlying AI runtime never holds raw property descriptions or raw consideration figures.
-4. **Refiner** re-substitutes real values into the final `.docx`, strictly on the user's machine.
-5. `.gitignore` excludes `deed-facts.md` and `deed-config.md` so they cannot be committed accidentally.
+1. **No automatic pseudonymisation:** Case documents loaded into this pipeline are sent to the AI model you use (Claude or Gemini), and the model sees real names, numbers, and figures.
+2. **`[Placeholder]` labels are a drafting aid, NOT a privacy control:** All pipeline agents (Format / Drafter / Verifier / Refiner / Overseer) read `case-facts.md`. Placeholder tokens (`[Party-A]`, `[PAN-Placeholder]`, etc.) are used only where details are missing or already masked by the user.
+3. **Optional manual masking:** If client confidentiality requires it, remove or mask client identifiers before loading documents into the conversation or case folder (for example, by hand using the separate `pseudonymisation-gateway` repository).
+4. `.gitignore` excludes `case-facts.md` and pipeline draft artifacts so they cannot be committed accidentally.
 
 ## AI-style-marker blacklist
 
@@ -46,21 +45,21 @@ Headline cases the Verifier scans for fabrication:
 
 Every property instrument under this plugin must be executed on stamp paper of the value prescribed under the applicable State Stamp Act schedule. The Verifier independently computes the stamp duty from:
 
-- `deed_config.stamp_state` (Maharashtra Stamp Act 1958 / Karnataka Stamp Act 1957 / Tamil Nadu Stamp Act / Indian Stamp Act 1899 Delhi-amended / etc.)
+- The State specified in `case-facts.md` (Maharashtra Stamp Act 1958 / Karnataka Stamp Act 1957 / Tamil Nadu Stamp Act / Indian Stamp Act 1899 Delhi-amended / etc.)
 - The instrument type (Article in Schedule I)
 - The consideration / Ready Reckoner / Market Value
 - Family-member concessional rate (where applicable)
 
-Common stamp-duty rules to encode (Maharashtra reference; State-config has the local rates):
+Common stamp-duty rules to encode (Maharashtra reference; verify the applicable State Stamp Act Schedule and current notifications via `get_state_exemplar(state)`):
 
-- **Gift Deed (Article 34 Maharashtra Stamp Act 1958):** ad valorem on market value; concessional rate (5% reduced to ₹200 or 2% per latest notification) for blood-relative donees (verify current notification)
-- **Exchange Deed (Article 32):** ad valorem on the higher-valued property + duplicate stamp for each leg
-- **Release Deed (Article 55):** concessional for blood-relative releasor + releasee; ad valorem otherwise
-- **Trust Deed (Article 61):** linked to trust corpus value
+- **Gift Deed (Article 34 Maharashtra Stamp Act 1958):** ad valorem on market value; concessional rate for blood-relative donees (verify current notification)
+- **Exchange Deed (Article 32 Maharashtra Stamp Act 1958):** ad valorem on the higher-valued property + duplicate stamp for each leg (Article 31 in Central ISA / WB; Article 23 in Karnataka — verify State exemplar)
+- **Release Deed (Article 55 Maharashtra Stamp Act 1958):** concessional for blood-relative releasor + releasee; ad valorem otherwise (Article 51A in Karnataka, Article 54 in WB)
+- **Trust Deed (Article 64 Maharashtra Stamp Act 1958):** linked to trust corpus value (Article 47 in Karnataka, Article 63 in WB — verify State exemplar)
 - **Wakf Deed (Article 65):** religious-charitable concessions in many States
-- **Partition Deed (Section 7 Indian Stamp Act 1899):** on highest-share-aggregate-rate basis
+- **Partition Deed (Section 2(15) read with Article 45 Indian Stamp Act 1899 / Article 46 in Maharashtra):** on separated-share(s) / highest-share-excluded basis per applicable State Schedule
 - **Settlement Deed (Article 58):** family-settlement concessions in many States
-- **Mortgage Deed (Article 40):** ad valorem on secured amount for registered mortgage; nominal for equitable mortgage memorandum (Article 6)
+- **Mortgage Deed (Article 40):** ad valorem on secured amount for registered mortgage; lower ad valorem / nominal for equitable mortgage memorandum (Article 6)
 - **Easement Deed (Article 5):** Agreement rate; nominal
 
 ## Registration Act 1908 + Section 17 / 17(1A) + Section 49 discipline
@@ -107,9 +106,9 @@ Where these are present, the transferor / successor cannot enforce against the t
 - Public-document recognition is available where the settlement is registered (under Section 17(1)(b) Registration Act 1908)
 - Stamp duty under Article 58 (Family Settlement) is typically concessional vs Gift / Sale rates
 
-## Section 7 Indian Stamp Act 1899 partition discipline
+## Indian Stamp Act 1899 partition discipline (Section 2(15) & Article 45)
 
-Partition Deed stamp duty is computed on the highest of the shares partitioned (with State Stamp Act overrides for concessional rates among coparceners). The "highest share" is the aggregate value of the share allotted to the largest-share recipient.
+Under Section 2(15) read with Article 45 of Schedule I of the Indian Stamp Act 1899 (and corresponding Partition Articles in State Stamp Acts such as Article 46 in Maharashtra/Gujarat/Tamil Nadu/Telangana and Article 41 in Karnataka), Partition Deed stamp duty is computed on the value of the separated share(s) (with the largest share typically excluded from the duty base, and State Stamp Act overrides providing concessional rates among family/coparceners). Always verify the exact calculation formula in the applicable State Stamp Act Schedule.
 
 ## Indian Trusts Act 1882 — three certainties
 
@@ -182,96 +181,33 @@ Common easements: right of way, right to light and air, right to water, right of
 
 ---
 
-## v0.2.1 RENDER DISCIPLINE (load-bearing — Drafter must follow)
+## Transactional Deed Render Discipline (matches shipped `reference.docx`)
 
-**Pandoc + reference.docx + post-pandoc fix script.** The Drafter writes Markdown using the heading discipline below. Pandoc converts the Markdown to `.docx` using the SHIPPED reference.docx at `${CLAUDE_PLUGIN_ROOT}/skills/_property_drafting_base/reference.docx` — pre-customised with locked Word styles matching the filing-grade Bombay HC convention (extracted from an actual filed Second Appeal pleading):
+**`save_draft_as_docx` + `reference.docx` + `fix_docx_tables.py`.** The Drafter and Refiner write Markdown using the heading discipline below. In MCPB, `save_draft_as_docx` converts the Markdown to `.docx` using `--from=markdown+pipe_tables+raw_tex`, the shipped transactional `reference.docx` (`skills/_property_drafting_base/reference.docx`), and automatically runs `fix_docx_tables.py` (A4, 2.5cm margins, 16.0cm usable width):
 
-- **Body (Normal)** — TNR 14pt, 1.5 line spacing, justified, 0.5cm first-line indent
-- **Heading 1** — TNR 14pt **bold + centered** (NOT underlined) — for the Court / Forum / Tribunal header line and the case-number line
-- **Heading 2** — TNR 14pt **bold + UNDERLINED + centered + letter-spacing** — for spaced section headers (`F A C T S`, `G R O U N D S`, `P R A Y E R`, `I N D E X`, `S Y N O P S I S`, `L I S T   O F   A N N E X U R E S`, `V E R I F I C A T I O N`)
-- **Heading 3** — TNR 14pt **bold + UNDERLINED + centered** — for unspaced section headers (`SUBSTANTIAL QUESTIONS OF LAW`, `ACTS & RULES`, `CITATIONS`) and statutory opening (`WRIT PETITION UNDER ARTICLE 226 …`)
-- **Heading 4** — TNR 14pt **bold + UNDERLINED + left-aligned** — for left-anchored bold-underlined headings (`MOST RESPECTFULLY SHEWETH:`)
-- **Tables** — `tblLayout = fixed`; first row bold centered; cell margins locked
-
-### Markdown heading mapping
-
-| Markdown | Rendered as | Used for |
-|---|---|---|
-| `# Heading 1` | Bold centered (no underline) | Court header line; case-number line; cover-page anchors |
-| `## Heading 2` | Bold centered UNDERLINED with letter-spacing | Spaced section headers (`## F A C T S`, `## G R O U N D S`, `## P R A Y E R`, `## I N D E X`, `## S Y N O P S I S`, `## L I S T   O F   A N N E X U R E S`, `## V E R I F I C A T I O N`) |
-| `### Heading 3` | Bold centered UNDERLINED | Unspaced section headers + statutory opening |
-| `#### Heading 4` | Bold left UNDERLINED | `#### MOST RESPECTFULLY SHEWETH:` |
-| Body paragraph | TNR 14pt justified 1.5 spacing 0.5cm first-line indent | Everything else |
-| `**Bold inline**` | Bold | Property descriptors / annexure markers / key terms inline within Facts narrative |
-
-### Bold-number paragraph convention
-
-Facts and Grounds paragraphs use **BOLD NUMBERS**: `**1.**`, `**2.**`, `**3.**` followed by a tab + body. Renders as the gold-standard pleading layout.
-
-### Two-step pandoc command (Step 2 is NON-NEGOTIABLE)
-
-```bash
-# Step 1 — pandoc → .docx with locked Word styles
-pandoc draft-v1.md -o draft-v1.docx \
-  --reference-doc="${CLAUDE_PLUGIN_ROOT}/skills/_property_drafting_base/reference.docx" \
-  --from=markdown+pipe_tables+raw_tex
-
-# Step 2 — force table column widths
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/_property_drafting_base/fix_docx_tables.py" draft-v1.docx
-```
-
-Step 2 forces column widths on every table — 5-col (Sr.No / Annx / Particulars / Date / Pgs) = 8/8/60/14/10; 4-col = 10/10/65/15; 3-col = 10/75/15; 2-col Dates–Events = 18/82. Locks first-row bold + centered + vertically-centered cells. **Skipping the fix script reproduces the v0.2.0 Index-table defect (Sr.No / Annx columns stacking vertically).**
-
-Do NOT auto-generate a fresh reference.docx in the case folder. Use the shipped one or a `<case-folder>/reference.docx` override.
-
-### Cover-page discipline
-
-INDEX, SYNOPSIS, LIST OF ANNEXURES each begin on a new page (`\newpage` in Markdown) and carry ONLY: forum header (`#`) + case-number line (`#`) + short cause-title (Petitioner short name `///VERSUS///` Respondent short name) + section header (`##`) + table + Counsel block. DO NOT repeat the full party address block on cover pages.
-
-### Pipeline-optionality (advocate-cost discipline)
-
-The full 6-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) is **NOT** mandatory. Only the first three stages are required to produce a filing-grade draft. Stages 4–6 are OPTIONAL QC layers the advocate explicitly invokes. Default exit point is here, after Drafter (~280K tokens). Full pipeline ~600K tokens — disproportionate for routine pleadings.
-
-When `draft-v1.docx` is written, the Drafter's job is complete. The advocate decides whether to invoke the QC stages.
-
+- **Body (Normal)** — Times New Roman 12pt, single line spacing, justified, no first-line indent
+- **`# Heading 1`** — Times New Roman 14pt **bold + centered** (NOT underlined) — for the instrument title (e.g., `# GIFT DEED`, `# PARTITION DEED`)
+- **`## Heading 2`** — Times New Roman 12pt **bold + left-aligned** (NO underline, NO letter-spacing) — for major deed sections (e.g., `## 1. PARTIES`, `## 2. RECITALS`, `## 3. OPERATIVE CLAUSES`, `## 4. SCHEDULE OF PROPERTY`)
+- **`### Heading 3`** — Times New Roman 12pt **bold + italic + left-aligned** — for sub-sections (e.g., `### 3.1 Grant`)
+- **`#### Heading 4`** — Times New Roman 12pt **italic + left-aligned** — for sub-sub-sections
+- **Tables** — `tblLayout = fixed`; first row bold centered (12pt); cell margins locked; column widths forced by `fix_docx_tables.py` (5-col = 8/8/60/14/10; 4-col = 10/10/65/15; 3-col = 10/75/15; 2-col = 18/82)
 
 ---
 
-## v0.2.2 OUTPUT-PAIRING DISCIPLINE (load-bearing — every agent must follow)
+## OUTPUT-PAIRING DISCIPLINE (consolidated pipeline rule)
 
-**Every `.md` output artifact MUST be paired with a `.docx`.** Advocates do not natively read Markdown — they read Word. Every pipeline output (case-facts.md from Reader, format-shell.md from Format, draft-v1.md from Drafter, verification-report.md from Verifier, draft-v2.md from Refiner, opposing-notes.md from Overseer) must have a corresponding `.docx` rendered with the same locked Word styles.
+**Every `.md` draft/report should be saved via `save_artifact`, and final/draft deliverables rendered to `.docx` via `save_draft_as_docx`.** Advocates read Word `.docx` files, while `.md` provides diffing and downstream agent input.
 
-**This plugin produces transactional instruments (contracts / conveyancing deeds)** — the shipped reference.docx is the transactional variant (TNR 12pt single-spaced, no spaced section headers, no underline on headings). The output-pairing rule below still applies.
+- All 6 pipeline stages (Reader → Format → Drafter → Verifier → Refiner → Overseer) are mandatory per the orchestration script returned by `get_agent_instructions()`.
+- In MCPB, agents use `save_artifact(case_folder, "<name>.md", <content>)` for markdown artifacts and `save_draft_as_docx(<markdown>, f"{case_folder}/<name>.docx")` for `.docx` rendering (do not invoke `${CLAUDE_PLUGIN_ROOT}` bash scripts inside Claude Desktop MCPB; standalone CLI users may use `skills/_property_drafting_base/pair_md_to_docx.sh`).
 
-### How to produce the paired `.docx`
+### Per-agent artifact map
 
-Every agent runs the shipped helper script as its final post-`.md`-write step:
-
-```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/_property_drafting_base/pair_md_to_docx.sh" <output.md>
-```
-
-The helper:
-1. Resolves the reference.docx in `${CLAUDE_PLUGIN_ROOT}/skills/_property_drafting_base/reference.docx`
-2. Runs pandoc with `--reference-doc` and `--from=markdown+pipe_tables+raw_tex` to produce the `.docx`
-3. Runs the shipped `fix_docx_tables.py` to force column widths on every table
-
-For overriding (e.g., a per-case-folder reference.docx), pass the reference.docx as the second argument:
-
-```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/_property_drafting_base/pair_md_to_docx.sh" \
-    <output.md> <case-folder>/reference.docx
-```
-
-### Per-agent output-pairing map
-
-| Agent | `.md` output | Paired `.docx` |
+| Agent | Markdown artifact (`save_artifact`) | DOCX deliverable (`save_draft_as_docx`) |
 |---|---|---|
-| Reader | `case-facts.md` | `case-facts.docx` |
-| Format | `format-shell.md` | `format-shell.docx` |
-| Drafter | `draft-v1.md` | `draft-v1.docx` |
-| Verifier | `verification-report.md` | `verification-report.docx` |
-| Refiner | `draft-v2.md` | `draft-v2.docx` |
-| Overseer | `opposing-notes.md` + `final-draft.md` | `opposing-notes.docx` + `final-draft.docx` |
-
-Every agent calls `pair_md_to_docx.sh` once for each `.md` it writes. Skipping this step leaves the advocate with `.md` files that cannot be opened natively in Word.
+| Reader | `case-facts.md` | optional `case-facts.docx` |
+| Format | `format-shell.md` | optional `format-shell.docx` |
+| Drafter | `draft-v1.md` | `draft-v1.docx` (required) |
+| Verifier | `verification-report.md` | optional `verification-report.docx` |
+| Refiner | `draft-v2.md` | `draft-v2.docx` (required) |
+| Overseer | `opposing-notes.md` + `final-draft.md` | `final-draft.docx` (required) |

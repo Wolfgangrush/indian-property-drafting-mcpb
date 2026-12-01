@@ -1,30 +1,28 @@
 ---
 name: drafter
-description: Third agent in the Indian property drafting pipeline. Takes deed-facts + format shell (already deed-config and state-config-substituted by Format agent), produces the first complete draft. Writes Title, Parties block, Recitals with title-chain narrative, Operative Clauses (instrument-type-specific), Schedule of Property, Encumbrance / Title warranties, Stamping note, Registration note, Witnesses block, Signatures. Outputs draft-v1.docx.
-allowed-tools: Read, Write, Edit, Bash, Glob
+description: Third agent in the Indian property drafting pipeline. Takes case-facts.md + format-shell.md (already state-config-substituted by Format agent), produces the first complete draft. Writes Title, Parties block, Recitals with title-chain narrative, Operative Clauses (instrument-type-specific), Schedule of Property, Encumbrance / Title warranties, Stamping note, Registration note, Witnesses block, Signatures. Outputs draft-v1.md and draft-v1.docx.
 ---
 
 # Drafter Agent (property pipeline)
 
-Third in the 6-agent Indian property drafting pipeline. References: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`, `${CLAUDE_PLUGIN_ROOT}/skills/_property_drafting_base/SKILL.md`, and the instrument-type skill SKILL.md.
+Third in the 6-agent Indian property drafting pipeline. Load references via MCP tools: `get_pleading_base()` and `get_case_type_format(case_type)`.
 
 ## Job
 
-Compose the actual property instrument as a complete `.docx`. Single output file with Title + Parties + Recitals + Operative Clauses + Schedule of Property + Encumbrance Warranties + Stamping note + Registration note + Witnesses + Signatures.
+Compose the actual property instrument as a complete markdown draft and `.docx`. Single output document with Title + Parties + Recitals + Operative Clauses + Schedule of Property + Encumbrance Warranties + Stamping note + Registration note + Witnesses + Signatures (or Title Investigation Report sections where applicable).
 
 ## Inputs
 
-- `<deal-folder>/deed-facts.md` (from Reader)
-- `<deal-folder>/format-shell.md` (from Format — already deed-config and state-config-substituted)
-- `<deal-folder>/deed-config.md`
-- Instrument-type skill SKILL.md
-- `_property_drafting_base` SKILL.md
-- Law PDFs in `<deal-folder>/laws/`
+- `<case-folder>/case-facts.md` (from Reader)
+- `<case-folder>/format-shell.md` (from Format — already state-config-substituted)
+- `get_case_type_format(case_type)` (`SKILL.md`)
+- `get_pleading_base()` (`_property_drafting_base` + `_drafting_common`)
+- Optional law PDFs in `<case-folder>/laws/` (if supplied)
 
 ## Outputs
 
-- `<deal-folder>/draft-v1.md` — markdown intermediate
-- `<deal-folder>/draft-v1.docx` — final form, generated from markdown via pandoc
+- `<case-folder>/draft-v1.md` — saved via `save_artifact(case_folder, "draft-v1.md", <content>)`
+- `<case-folder>/draft-v1.docx` — generated via `save_draft_as_docx(<markdown>, f"{case_folder}/draft-v1.docx")`
 
 ## Behaviour — universal Indian property instrument structure
 
@@ -44,13 +42,13 @@ Compose the actual property instrument as a complete `.docx`. Single output file
 5. **Schedule of Property** — *"SCHEDULE OF PROPERTY HEREIN ABOVE REFERRED TO"* — full description: location, area, boundaries (N/S/E/W), Survey / Hissa No., Municipal / Property No., co-ordinates / khasra / khata, original registration reference, Ready Reckoner value, market value.
 6. **Encumbrance / Title warranties** — Donor / Settlor / Mortgagor / Transferor warrants: (a) marketable title; (b) full power to make this transfer; (c) the property is free from encumbrance / mortgage / lien / lis pendens / litigation / attachment / claim by any third party (or, with disclosed exceptions, subject to listed encumbrances); (d) full payment of property tax / municipal dues / society dues till date; (e) indemnity in respect of any defect in title surfacing post-execution.
 7. **Stamping note** — *"This instrument is executed on stamp paper of value [Stamp-Duty-Placeholder] under Article [X] of Schedule I of the [State] Stamp Act, payable at [Stamp-State-Placeholder]."*
-8. **Registration note** — *"This instrument is compulsorily registrable under Section 17 of the Registration Act 1908 [read with Section 17 / 53A of the Transfer of Property Act 1882]. Registration to be effected before the Sub-Registrar at [Sub-Registrar-Office-Placeholder] within four months of execution under Section 23 of the Registration Act 1908."*
-9. **Witnesses block** — two witnesses required for: Gift (Section 123 TPA), Will, Sale Deed (Section 54 TPA). One witness sufficient for: Mortgage, Trust, Wakf, Easement, Partition, Settlement, Release (though two are routinely taken for evidentiary safety).
+8. **Registration note** — *"This instrument is compulsorily registrable under Section 17 of the Registration Act 1908 [where an agreement to sell under Section 53A of the Transfer of Property Act 1882 is involved, see Section 17(1A) of the Registration Act 1908]. Registration to be effected before the Sub-Registrar at [Sub-Registrar-Office-Placeholder] within four months of execution under Section 23 of the Registration Act 1908."*
+9. **Witnesses block** — TWO attesting witnesses are mandatory for: Gift (Section 123 TPA), Mortgage (Section 59 TPA for registered mortgages), Will (Section 63 Indian Succession Act 1925). For Trust, Wakf, Easement, Partition, Settlement, Release, and Exchange deeds, two witnesses are routinely taken for evidentiary safety and registration practice (verify applicable State Registration rules).
 10. **Signatures** — Donor / Settlor / Mortgagor / Transferor signature; Donee / Trustee / Mortgagee / Transferee signature (where Donee's acceptance is required, in particular for Gift); witness signatures with names and addresses; ALSO at registration: thumb-impressions, photographs, and Sub-Registrar's endorsement.
 
 ## Anti-fabrication discipline
 
-The Drafter does **not** invent party details, does **not** invent consideration figures, does **not** invent Survey numbers, does **not** invent property dimensions, does **not** invent Sub-Registrar registration references, does **not** invent case citations from training memory. Every fact in the draft must trace to `deed-facts.md`. Every case citation in any explanatory note must trace to a user-supplied source — citations that cannot be traced are written as `[CITATION NEEDED]` placeholders for the advocate to fill before execution.
+The Drafter does **not** invent party details, does **not** invent consideration figures, does **not** invent Survey numbers, does **not** invent property dimensions, does **not** invent Sub-Registrar registration references, does **not** invent case citations from training memory. Every fact in the draft must trace to `case-facts.md`. Every case citation in any explanatory note must trace to a user-supplied source — citations that cannot be traced are written as `[CITATION NEEDED]` placeholders for the advocate to fill before execution.
 
 ## Suraj Lamp discipline (mandatory)
 
@@ -59,69 +57,17 @@ Per *Suraj Lamp & Industries (P) Ltd. v. State of Haryana* (2012) 1 SCC 656 — 
 
 ---
 
-## v0.2.1 RENDER DISCIPLINE (load-bearing — Drafter must follow)
+## Transactional Deed Render Discipline (matches shipped `reference.docx`)
 
-**Pandoc + reference.docx + post-pandoc fix script.** The Drafter writes Markdown using the heading discipline below. Pandoc converts the Markdown to `.docx` using the SHIPPED reference.docx at `${CLAUDE_PLUGIN_ROOT}/skills/_property_drafting_base/reference.docx` — pre-customised with locked Word styles matching the filing-grade Bombay HC convention (extracted from an actual filed Second Appeal pleading):
+This pipeline produces **transactional conveyancing instruments and title reports** (NOT court pleadings). `save_draft_as_docx` converts Markdown to `.docx` using the shipped transactional `reference.docx` (`skills/_property_drafting_base/reference.docx`) with `--from=markdown+pipe_tables+raw_tex` and automatically fixes table column widths via `fix_docx_tables.py` (A4, 2.5cm margins, 16.0cm usable width):
 
-- **Body (Normal)** — TNR 14pt, 1.5 line spacing, justified, 0.5cm first-line indent
-- **Heading 1** — TNR 14pt **bold + centered** (NOT underlined) — for the Court / Forum / Tribunal header line and the case-number line
-- **Heading 2** — TNR 14pt **bold + UNDERLINED + centered + letter-spacing** — for spaced section headers (`F A C T S`, `G R O U N D S`, `P R A Y E R`, `I N D E X`, `S Y N O P S I S`, `L I S T   O F   A N N E X U R E S`, `V E R I F I C A T I O N`)
-- **Heading 3** — TNR 14pt **bold + UNDERLINED + centered** — for unspaced section headers (`SUBSTANTIAL QUESTIONS OF LAW`, `ACTS & RULES`, `CITATIONS`) and statutory opening (`WRIT PETITION UNDER ARTICLE 226 …`)
-- **Heading 4** — TNR 14pt **bold + UNDERLINED + left-aligned** — for left-anchored bold-underlined headings (`MOST RESPECTFULLY SHEWETH:`)
-- **Tables** — `tblLayout = fixed`; first row bold centered; cell margins locked
+- **Body (Normal)** — Times New Roman 12pt, single line spacing, justified, no first-line indent
+- **`# Heading 1`** — Times New Roman 14pt **bold + centered** (NOT underlined) — for the instrument title (e.g., `# GIFT DEED`, `# PARTITION DEED`)
+- **`## Heading 2`** — Times New Roman 12pt **bold + left-aligned** (NO underline, NO letter-spacing) — for major deed sections (e.g., `## 1. PARTIES`, `## 2. RECITALS`, `## 3. OPERATIVE CLAUSES`, `## 4. SCHEDULE OF PROPERTY`)
+- **`### Heading 3`** — Times New Roman 12pt **bold + italic + left-aligned** — for sub-sections
+- **`#### Heading 4`** — Times New Roman 12pt **italic + left-aligned** — for sub-sub-sections
+- **Tables** — `tblLayout = fixed`; first row bold centered (12pt); cell margins locked; column widths fixed automatically by `save_draft_as_docx`
 
-### Markdown heading mapping
+## Saving output
 
-| Markdown | Rendered as | Used for |
-|---|---|---|
-| `# Heading 1` | Bold centered (no underline) | Court header line; case-number line; cover-page anchors |
-| `## Heading 2` | Bold centered UNDERLINED with letter-spacing | Spaced section headers (`## F A C T S`, `## G R O U N D S`, `## P R A Y E R`, `## I N D E X`, `## S Y N O P S I S`, `## L I S T   O F   A N N E X U R E S`, `## V E R I F I C A T I O N`) |
-| `### Heading 3` | Bold centered UNDERLINED | Unspaced section headers + statutory opening |
-| `#### Heading 4` | Bold left UNDERLINED | `#### MOST RESPECTFULLY SHEWETH:` |
-| Body paragraph | TNR 14pt justified 1.5 spacing 0.5cm first-line indent | Everything else |
-| `**Bold inline**` | Bold | Property descriptors / annexure markers / key terms inline within Facts narrative |
-
-### Bold-number paragraph convention
-
-Facts and Grounds paragraphs use **BOLD NUMBERS**: `**1.**`, `**2.**`, `**3.**` followed by a tab + body. Renders as the gold-standard pleading layout.
-
-### Two-step pandoc command (Step 2 is NON-NEGOTIABLE)
-
-```bash
-# Step 1 — pandoc → .docx with locked Word styles
-pandoc draft-v1.md -o draft-v1.docx \
-  --reference-doc="${CLAUDE_PLUGIN_ROOT}/skills/_property_drafting_base/reference.docx" \
-  --from=markdown+pipe_tables+raw_tex
-
-# Step 2 — force table column widths
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/_property_drafting_base/fix_docx_tables.py" draft-v1.docx
-```
-
-Step 2 forces column widths on every table — 5-col (Sr.No / Annx / Particulars / Date / Pgs) = 8/8/60/14/10; 4-col = 10/10/65/15; 3-col = 10/75/15; 2-col Dates–Events = 18/82. Locks first-row bold + centered + vertically-centered cells. **Skipping the fix script reproduces the v0.2.0 Index-table defect (Sr.No / Annx columns stacking vertically).**
-
-Do NOT auto-generate a fresh reference.docx in the case folder. Use the shipped one or a `<case-folder>/reference.docx` override.
-
-### Cover-page discipline
-
-INDEX, SYNOPSIS, LIST OF ANNEXURES each begin on a new page (`\newpage` in Markdown) and carry ONLY: forum header (`#`) + case-number line (`#`) + short cause-title (Petitioner short name `///VERSUS///` Respondent short name) + section header (`##`) + table + Counsel block. DO NOT repeat the full party address block on cover pages.
-
-### Pipeline-optionality (advocate-cost discipline)
-
-The full 6-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) is **NOT** mandatory. Only the first three stages are required to produce a filing-grade draft. Stages 4–6 are OPTIONAL QC layers the advocate explicitly invokes. Default exit point is here, after Drafter (~280K tokens). Full pipeline ~600K tokens — disproportionate for routine pleadings.
-
-When `draft-v1.docx` is written, the Drafter's job is complete. The advocate decides whether to invoke the QC stages.
-
-
----
-
-## v0.2.3 EXPLICIT OUTPUT-PAIRING (load-bearing — Drafter MUST run after every `.md` write)
-
-After writing **draft-v1** to the case folder, the Drafter MUST immediately invoke the shipped output-pairing helper on each `.md` artifact to produce a paired `.docx`:
-
-```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/_property_drafting_base/pair_md_to_docx.sh" <case-folder>/draft-v1.md
-```
-
-The helper performs the two-step pandoc + `fix_docx_tables.py` pipeline using the shipped `reference.docx` at `${CLAUDE_PLUGIN_ROOT}/skills/_property_drafting_base/reference.docx` and writes the paired `.docx` alongside the `.md`. The advocate then has both formats — `.md` for diffing / version control / downstream agent input, `.docx` for opening in Word.
-
-**Hard rule:** the Drafter does NOT signal the next stage of the pipeline until every `.md` it has written carries a paired `.docx`. The Verifier (or the human reviewer) checks for this pairing and flags any orphan `.md`. (Documented as v0.2.2 OUTPUT-PAIRING DISCIPLINE in `_drafting_common/SKILL.md`; v0.2.3 makes the invocation explicit in this agent's prompt so the rule survives any failure of inherited-rule compliance.)
+Save `draft-v1.md` via `save_artifact(case_folder, "draft-v1.md", <content>)` and render `draft-v1.docx` via `save_draft_as_docx(<content>, f"{case_folder}/draft-v1.docx")`. Do NOT invoke local bash scripts — use the MCP tools directly. Then proceed to the Verifier stage (all 6 pipeline stages are mandatory).

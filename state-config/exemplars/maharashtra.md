@@ -17,10 +17,10 @@
 | Wakf Deed (religious / charitable) | 65 | Concessional (verify); typically nominal |
 | Wakf-alal-Aulad | 65 | Linked to corpus value |
 | Easement Deed | 5(a) | Nominal (Agreement rate, typically ₹100-₹500) |
-| Partition Deed (Section 7 ISA highest-share aggregate) | 46 | Concessional among coparceners (verify); typically lower than separate Sale |
+| Partition Deed (Section 2(15) ISA framework — verify Maharashtra Schedule) | 46 | Concessional among coparceners (verify); typically lower than separate Sale |
 | Family Settlement Deed (Kale-framework) | 58 | ₹200 - ₹500 (significantly concessional) |
 | Mortgage Deed (registered) | 40 | Ad valorem on secured amount (typically 0.5% - 5% depending on Mortgagee type) |
-| Equitable Mortgage Memorandum | 6 | Ad valorem on secured amount at LOWER rate than Article 40 |
+| Equitable Mortgage Memorandum | 6 | Ad valorem on secured amount at LOWER rate than Article 40 (also requires Section 89B Registration Act 1908 Notice of Intimation within 30 days if un-registered) |
 | Title Investigation Report | N/A | No stamp (legal opinion document) |
 
 ## Ready Reckoner / Annual Statement of Rates
@@ -32,7 +32,7 @@
 ## Sub-Registrar circles
 - Mumbai City — Sub-Registrar circles 1 to 24+
 - Mumbai Suburban — separate circles
-- [bench city] — Sub-Registrar circles 1 to 8+
+- Thane, Nashik, Chhatrapati Sambhajinagar — Sub-Registrar circles
 - Pune — Sub-Registrar circles 1 to 20+
 - Other district headquarters and tehsil locations
 
@@ -44,8 +44,9 @@
 ## Suraj Lamp discipline notification status
 - Maharashtra has strictly enforced Suraj Lamp; GPA-Sale rejected at Sub-Registrar; further reinforced by State Stamp Department circulars
 
-## Section 47A reference framework
-- Sub-Registrar refers under-valuation to the Collector under Section 47A Indian Stamp Act 1899 + Section 32A Registration Act 1908; Collector determines true market value
+## Valuation & equitable-mortgage filing framework
+- Sub-Registrar / Collector determines true market value and addresses under-valuation under the Maharashtra Stamp Act 1958 (Sections 31 and 32A — verify current State rules)
+- Equitable mortgage by deposit of title deeds: Section 89B of the Registration Act 1908 (Maharashtra Amendment) requires filing a Notice of Intimation with the Sub-Registrar within 30 days where the mortgage is not created by a registered instrument
 
 ## Maharashtra-specific overlays
 - **Maharashtra Apartment Ownership Act 1970** — for flats; declaration of apartment ownership requires registration
